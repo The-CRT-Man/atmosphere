@@ -31,7 +31,7 @@ public:
 	GLuint get_shader_ptr() const;
 
 private:
-	GLuint shader_ptr;
+	GLuint shader_ptr = 0;
 };
 
 class ShaderProgram {

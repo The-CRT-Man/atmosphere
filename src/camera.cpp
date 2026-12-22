@@ -10,7 +10,7 @@
 const float FOV = 70.0f;
 const float NEAR_PLANE = 0.001f;
 const float FAR_PLANE = 200.0f;
-const float BASE_SENSITIVITY = 30.0f;
+const float BASE_SENSITIVITY = 0.5f;
 
 Camera::Camera(const sf::RenderWindow& window)
 	: window(window)
@@ -44,7 +44,7 @@ void Camera::update_front() {
 }
 
 void Camera::mouse_movement(float dt) {
-	float sensitivity = dt * BASE_SENSITIVITY;
+	float sensitivity = BASE_SENSITIVITY;
 
 	const sf::Vector2i mouse_position = sf::Mouse::getPosition(window);
 	const sf::Vector2i window_middle(window.getSize().x / 2, window.getSize().y / 2);

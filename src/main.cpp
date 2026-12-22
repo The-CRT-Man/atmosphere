@@ -6,6 +6,7 @@
 #include <SFML/Graphics.hpp>
 
 #include "loader.hpp"
+#include "obj_loader.hpp"
 #include "renderer.hpp"
 #include "shader.hpp"
 #include "camera.hpp"
@@ -32,13 +33,13 @@ int main() {
 		return EXIT_FAILURE;
 	}
 
-	// glEnable(GL_DEPTH_TEST);
-	// glEnable(GL_CULL_FACE);
-	// glEnable(GL_BLEND);
+	glEnable(GL_DEPTH_TEST);
+	glEnable(GL_CULL_FACE);
+	glEnable(GL_BLEND);
 
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-	// glCullFace(GL_BACK);
+	glCullFace(GL_BACK);
 	glViewport(0, 0, WIDTH, HEIGHT);
 
 	std::optional<ShaderProgram> shader;
@@ -53,9 +54,17 @@ int main() {
 
 	Camera camera(window);
 	camera.set_position(glm::vec3(0.0f, 0.0f, -2.0f));
-	Renderer renderer(std::move(shader.value()), camera, 1);
-	Model model = loader::generate_textureless_model(vertices, indices);
-	Entity entity(std::move(model));
+	EntityRenderer renderer(std::move(shader.value()), camera);
+
+	std::optional<Entity> entity;
+
+	try {
+		entity = Entity(loader::load_obj_model("res/sphere.obj"), loader::load_texture("res/earth.png"));
+	}
+	catch (const std::exception& e) {
+		std::cerr << "Fatal error: " << e.what() << "\n";
+		return EXIT_FAILURE;
+	}
 
 	sf::Clock clock;
 
@@ -76,7 +85,7 @@ int main() {
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); 
 
 		renderer.begin();
-		renderer.render(entity);
+		renderer.render(entity.value());
 		renderer.end();
 
 		window.display();

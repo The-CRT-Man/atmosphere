@@ -5,6 +5,9 @@
 #include <vector>
 #include <utility>
 
+#include "vertex_array.hpp"
+#include "buffer.hpp"
+
 enum class DrawMode {
 	Arrays,
 	Indices
@@ -12,51 +15,24 @@ enum class DrawMode {
 
 class Model {
 public:
-	Model() = default;
-	Model(GLuint vao, std::vector<GLuint>&& vbos, GLsizei count, DrawMode draw_mode)
-		: vao(vao), vbos(std::move(vbos)), count(count), draw_mode(draw_mode) {}
+	Model(VertexArray&& vertex_array, std::vector<Buffer>&& buffers, GLsizei draw_count, DrawMode draw_mode)
+		: vertex_array(std::move(vertex_array)), buffers(std::move(buffers)), draw_count(draw_count), draw_mode(draw_mode) {}
 
 	Model(const Model&) = delete;
 	Model& operator=(const Model&) = delete;
 
-	Model(Model&& other) noexcept {
-		swap(other);
-	}
-	Model& operator=(Model&& other) noexcept {
-		if (this != &other) {
-			release();
-			swap(other);
-		}
+	Model(Model&& other) noexcept = default;
+	Model& operator=(Model&& other) noexcept = default;
 
-		return *this;
-	}
-
-	virtual ~Model() {
-		release();
-	}
-
-	GLuint get_vao() const { return vao; }
-	GLsizei get_count() const { return count; }
+	void bind_vertex_array() const { vertex_array.bind(); }
+	void unbind_vertex_array() const { vertex_array.unbind(); }
+	GLsizei get_draw_count() const { return draw_count; }
 	DrawMode get_draw_mode() const { return draw_mode; }
 
 private:
-	void swap(Model& other) {
-		std::swap(vao, other.vao);
-		vbos.swap(other.vbos);
-		std::swap(count, other.count);
-		std::swap(draw_mode, other.draw_mode);
-	}
-
-	void release() {
-		for (auto vbo: vbos)
-			glDeleteBuffers(1, &vbo);
-
-		glDeleteVertexArrays(1, &vao);
-	}
-
-	std::vector<GLuint> vbos;
-	GLuint vao = 0;
-	GLsizei count = 0;
+	std::vector<Buffer> buffers;
+	VertexArray vertex_array;
+	GLsizei draw_count = 0;
 	DrawMode draw_mode = DrawMode::Arrays;
 };
 

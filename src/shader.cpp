@@ -14,6 +14,8 @@ Shader::~Shader() {
 void Shader::load_from_file(std::string_view path, ShaderType shader_type) {
 	std::string path_string = std::string(path);
 	std::ifstream stream(path_string);
+	if (!stream.is_open())
+		throw std::runtime_error("Failed to open file: " + path_string);
 	std::stringstream buffer;
 	buffer << stream.rdbuf();
 	load_from_source(std::string(path), buffer.str(), shader_type);
@@ -71,6 +73,11 @@ ShaderProgram::~ShaderProgram() {
 }
 
 void ShaderProgram::use() const {
+	if (shader_program_ptr == 0) {
+		return;
+		throw std::runtime_error("Shader Program not ready\n");
+	}
+
 	glUseProgram(shader_program_ptr);
 }
 
@@ -105,6 +112,9 @@ void ShaderProgram::load(const Shader& vertex_shader, const Shader& fragment_sha
 }
 
 void ShaderProgram::release() {
+	if (shader_program_ptr == 0)
+		return;
+
 	glDeleteProgram(shader_program_ptr);
 }
 

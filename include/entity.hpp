@@ -5,24 +5,36 @@
 
 #include <glm/glm.hpp>
 
-#include "model.hpp"
+#include <optional>
 
-class Entity {
+#include "model.hpp"
+#include "texture.hpp"
+
+class Renderable {
+public:
+	virtual void bind_texture() const = 0;
+	virtual void unbind_texture() const = 0;
+
+	virtual const Model& get_model() const = 0;
+};
+
+class Entity : public Renderable {
 public:
 	glm::vec3 position;
 	glm::vec3 scale = glm::vec3(1.0f, 1.0f, 1.0f);
 
 	Entity(Model&& model)
-		: model(std::move(model)), is_textured(false) {}
-	Entity(Model&& model, GLuint texture)
-		: model(std::move(model)), texture(texture), is_textured(true) {}
+		: model(std::move(model)) {}
+	Entity(Model&& model, Texture&& texture)
+		: model(std::move(model)), texture(std::move(texture)) {}
 
-	const Model& get_model() const;
-	GLuint get_texture() const;
+	void bind_texture() const override;
+	void unbind_texture() const override;
+
 	glm::mat4 get_transform() const;
+	const Model& get_model() const override;
 
 private:
 	Model model;
-	GLuint texture;
-	bool is_textured;
+	std::optional<Texture> texture;
 };

@@ -1,139 +1,120 @@
 #include "obj_loader.hpp"
 #include "loader.hpp"
 
-#include <string>
+#include <cstddef>
 #include <fstream>
-#include <list>
-#include <iostream>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <vector>
 
-#include <glm/glm.hpp>
+static void split_line(std::vector<std::string_view>& split_line, std::string_view line, const char* split_char) {
+	split_line.clear();
+	std::size_t begin_ptr = 0;
+	std::size_t end_ptr = 0;
 
-/*
- * This code is utterly terrible and I wrote it a long time ago.
-* */
+	for (char c: line) {
+		if (c == *split_char) {
+			split_line.push_back(line.substr(begin_ptr, end_ptr - begin_ptr));
+			begin_ptr = end_ptr + 1;
+		}
+		end_ptr++;
+	}
 
-static std::vector<std::string> splitLine(std::string line, char* splitChar) {
-    std::string lineSegment;
-    std::vector<std::string> splitLine;
-
-    for (char c: line) {
-        if (c == *splitChar) {
-            splitLine.push_back(lineSegment);
-            lineSegment = "";
-        }
-        else {
-            lineSegment.append(std::string(1, c));
-        }
-    }
-    splitLine.push_back(lineSegment);
-
-    return splitLine;
+	split_line.push_back(line.substr(begin_ptr, line.length() - begin_ptr));
 }
 
-static void processVertex(std::vector<std::string> vertexData, std::vector<int>& indices, std::vector<glm::vec2> textures, std::vector<glm::vec3> normals,
-    std::vector<float>& textureArray, std::vector<float>& normalArray) {
+template <typename T>
+static T parse(std::string_view text) {
+	T value;
+	auto [ptr, ec] = std::from_chars(text.data(), text.data() + text.size(), value);
 
-    int currentVertex = std::stoi(vertexData[0]) - 1;
-    indices.push_back(currentVertex);
+	if (ec != std::errc{} || ptr != text.data() + text.size())
+		throw std::runtime_error("Invalid float conversion");
 
-    glm::vec2 currentTex;
-
-    if (vertexData[1] == "")
-        currentTex = glm::vec2(0, 0);
-    else
-        currentTex = textures[std::stoi(vertexData[1]) - 1];
-
-    textureArray[currentVertex * 2] = currentTex.x;
-    textureArray[currentVertex * 2 + 1] = currentTex.y;
-
-    glm::vec3 currentNorm = normals[std::stoi(vertexData[2]) - 1];
-    normalArray[currentVertex * 3] = currentNorm.x;
-    normalArray[currentVertex * 3 + 1] = currentNorm.y;
-    normalArray[currentVertex * 3 + 2] = currentNorm.z;
+	return value;
 }
 
 Model loader::load_obj_model(const std::string& path) {
-    std::ifstream file(path);
-    if (!file.is_open())
-        return Model();
-    
-    std::string line;
+	std::ifstream stream(path);
+	if (!stream.is_open())
+		throw std::runtime_error("Failed to open file: " + path);
+	std::stringstream buffer;
+	buffer << stream.rdbuf();
+	std::string_view contents = buffer.view();
 
-    std::list<glm::vec3> vertices;
-    std::vector<glm::vec2> textures;
-    std::vector<glm::vec3> normals;
-    std::vector<int> indices;
+	std::vector<GLfloat> vertices;
+	std::vector<GLfloat> textures;
+	std::vector<GLfloat> normals;
+	std::vector<GLint> indices;
 
-    std::vector<GLfloat> textureArray;
-    std::vector<GLfloat> normalArray;
+	std::vector<GLfloat> unordered_textures;
+	std::vector<GLfloat> unordered_normals;
 
-    int counter = 0;
+	std::vector<std::string_view> line_tokens;
 
-    try {
-        while (true) {
-            std::getline(file, line);
-            std::vector<std::string> currentLine = splitLine(line, (char*)" ");
+	std::array<std::vector<std::string_view>, 3> triangle_vertices;
 
-            //std::cout << counter << ": " << currentLine.size() << "\n";
+	bool done_with_vertices = false;
 
-            if (line.substr(0, 2) == "v ") {
-                glm::vec3 vertex(std::stof(currentLine[1]), std::stof(currentLine[2]), std::stof(currentLine[3]));
-                vertices.push_back(vertex);
-            }
-            else if (line.substr(0, 3) == "vt ") {
-                glm::vec2 texture(std::stof(currentLine[1]), std::stof(currentLine[2]));
-                textures.push_back(texture);
-            }
-            else if (line.substr(0, 3) == "vn ") {
-                glm::vec3 normal(std::stof(currentLine[1]), std::stof(currentLine[2]), std::stof(currentLine[3]));
-                normals.push_back(normal);
-            }
-            else if (line.substr(0, 2) == "f ") {
-                textureArray = std::vector<float>(vertices.size() * 2);
-                normalArray = std::vector<float>(vertices.size() * 3);
-                break;
-            }
+	while (!contents.empty()) {
+		std::size_t new_line = contents.find("\n");
+		std::string_view line = contents.substr(0, new_line);
+		
+		split_line(line_tokens, line, " ");
 
-            counter++;
-        }
+		if (!done_with_vertices) {
+			if (line_tokens.at(0) == "v") {
+				for (std::size_t i = 0; i < 3; i++) {
+					vertices.push_back(parse<GLfloat>(line_tokens.at(i + 1)));
+				}
+			}
+			else if (line_tokens.at(0) == "vt") {
+				for (std::size_t i = 0; i < 2; i++) {
+					unordered_textures.push_back(parse<GLfloat>(line_tokens.at(i + 1)));
+				}
+			}
+			else if (line_tokens.at(0) == "vn") {
+				for (std::size_t i = 0; i < 3; i++) {
+					unordered_normals.push_back(parse<GLfloat>(line_tokens.at(i + 1)));
+				}
+			}
+			else if (line_tokens.at(0) == "f") {
+				normals.resize(unordered_normals.size());
+				textures.resize(unordered_textures.size());
+				done_with_vertices = true;
+			}
+		}
+		else {
+			if (line_tokens.at(0) != "f")
+				goto end_of_loop;
 
-        while (line != "") {
-            if (line.substr(0, 2) != "f ") {
-                std::getline(file, line);
-                continue;
-            }
+			for (std::size_t i = 0; i < 3; i++) {
+				auto& vertex = triangle_vertices[i];
+				split_line(vertex, line_tokens.at(i + 1), "/");
+				GLint index = parse<int>(vertex.at(0)) - 1;
+				indices.push_back(index);
 
-            std::vector<std::string> currentLine = splitLine(line, (char*)" ");
+				GLint texture_index = parse<GLint>(vertex.at(1)) - 1;
+				if (vertex.at(1) != "") 
+					for (std::size_t j = 0; j < 2; j++)
+						textures[index * 2 + j] = unordered_textures.at(texture_index * 2 + j);
 
-            std::vector<std::string> vertex1 = splitLine(currentLine[1], (char*)"/");
-            std::vector<std::string> vertex2 = splitLine(currentLine[2], (char*)"/");
-            std::vector<std::string> vertex3 = splitLine(currentLine[3], (char*)"/");
+				GLint normal_index = parse<GLint>(vertex.at(2)) - 1;
+				if (vertex.at(2) != "") 
+					for (std::size_t j = 0; j < 3; j++)
+						normals[index * 3 + j] = unordered_normals.at(normal_index * 3 + j);
+			}
+		}
 
-            processVertex(vertex1, indices, textures, normals, textureArray, normalArray);
-            processVertex(vertex2, indices, textures, normals, textureArray, normalArray);
-            processVertex(vertex3, indices, textures, normals, textureArray, normalArray);
+end_of_loop:
+		if (new_line == std::string_view::npos)
+			break;
 
-            std::getline(file, line);
-        }
-        file.close();
-    }
-    catch (const std::exception& e) {
-        std::cout << e.what() << "\n";
-    }
+		contents.remove_prefix(new_line + 1);
+	}
 
-    std::vector<GLfloat> verticesArray(vertices.size() * 3);
-    std::vector<GLint> indicesArray(indices.size());
-
-    int vertexPointer = 0;
-
-    for (glm::vec3 vertex: vertices) {
-        verticesArray[vertexPointer++] = vertex.x;
-        verticesArray[vertexPointer++] = vertex.y;
-        verticesArray[vertexPointer++] = vertex.z;
-    }
-
-    for (unsigned int i = 0; i < indices.size(); i++) 
-        indicesArray[i] = indices[i];
-
-    return generate_model(verticesArray, textureArray, normalArray, indicesArray);
+	return generate_model(vertices, textures, normals, indices);
 }
+
