@@ -4,17 +4,17 @@
 #include <stdexcept>
 
 const std::vector<GLfloat> vertices = {
-	-1.0f, -1.0f,
-	 1.0f, -1.0f,
-	-1.0f,  1.0f,
-	 1.0f,  1.0f
+	0.0f, 0.0f,
+	1.0f, 0.0f,
+	0.0f, 1.0f,
+	1.0f, 1.0f
 };
 
 const std::vector<GLfloat> texture_coords = {
-	-1.0f, -1.0f,
-	 1.0f, -1.0f,
-	-1.0f,  1.0f,
-	 1.0f,  1.0f
+	0.0f, 0.0f,
+	1.0f, 0.0f,
+	0.0f, 1.0f,
+	1.0f, 1.0f
 };
 
 const std::vector<GLint> indices = {
@@ -22,8 +22,8 @@ const std::vector<GLint> indices = {
 	0, 2, 3
 };
 
-RenderText::RenderText(const sf::Font& font, const std::string& str) 
-	: model(loader::generate_2d_model(vertices, texture_coords, indices))
+RenderText::RenderText(sf::Font&& font, const std::string& str) 
+	: model(loader::generate_2d_model(vertices, texture_coords, indices)), font(std::move(font))
 {
 	if (!text_texture.create(512, 128))
 		throw std::runtime_error("Failed to create texture");
@@ -38,6 +38,9 @@ RenderText::RenderText(const sf::Font& font, const std::string& str)
 	text_texture.draw(text);
 	text_texture.display();
 }
+
+RenderText::RenderText(sf::Font&& font)
+	: RenderText(std::move(font), "placeholder") {}
 
 glm::mat4 RenderText::get_transform() const {
 	// TODO implement

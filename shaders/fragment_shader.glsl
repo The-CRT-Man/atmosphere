@@ -3,9 +3,8 @@ out vec4 frag_color;
 
 in vec2 texture_coord;
 
-uniform sampler2D aTexture;
+uniform sampler2D a_texture;
 
 void main() {
-	frag_color = texture(aTexture, texture_coord);
-	// frag_color = vec4(1.0f, 0.5f, 0.2f, 1.0f);
+	frag_color = texture(a_texture, texture_coord);
 }

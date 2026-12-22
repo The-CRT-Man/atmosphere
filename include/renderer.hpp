@@ -3,13 +3,12 @@
 #include "shader.hpp"
 #include "entity.hpp"
 #include "camera.hpp"
+#include "render_text.hpp"
 
 class Renderer {
 public:
 	Renderer(ShaderProgram&& shader_program)
 		: shader_program(std::move(shader_program)) {}
-
-	virtual void render(const Renderable& renderable) = 0;
 
 	virtual void begin();
 	virtual void end() const;
@@ -25,7 +24,7 @@ public:
 	EntityRenderer(ShaderProgram&& shader_program, const Camera& camera)
 		: Renderer(std::move(shader_program)), camera(camera)  {}
 
-	void render(const Renderable& entity) override;
+	void render(const Entity& entity);
 
 private:
 	const Camera& camera;
@@ -38,7 +37,7 @@ public:
 	UIRenderer(ShaderProgram&& shader_program)
 		: Renderer(std::move(shader_program)) {}
 
-	void render(const Renderable& render_text) override;
+	void render(const RenderText& render_text);
 
 private:
 	void set_uniforms() override;

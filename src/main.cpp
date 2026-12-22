@@ -10,6 +10,7 @@
 #include "renderer.hpp"
 #include "shader.hpp"
 #include "camera.hpp"
+#include "render_text.hpp"
 
 const GLuint WIDTH = 1280;
 const GLuint HEIGHT = 720;
@@ -65,6 +66,11 @@ int main() {
 		std::cerr << "Fatal error: " << e.what() << "\n";
 		return EXIT_FAILURE;
 	}
+
+	UIRenderer ui_renderer(ShaderProgram("shaders/ui/ui_vertex_shader.glsl", "shaders/ui/ui_fragment_shader.glsl"));
+
+	sf::Font font("res/Hack-Regular.ttf");
+	RenderText render_text(std::move(font), "hello world");
 
 	sf::Clock clock;
 
