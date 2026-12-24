@@ -78,6 +78,8 @@ Model loader::generate_2d_model(const std::vector<GLfloat>& vertices, const std:
 
 	buffers.push_back(generate_element_buffer(indices, DrawType::Static));
 
+	vertex_array.unbind();
+
 	return Model(std::move(vertex_array), std::move(buffers), indices.size(), DrawMode::Indices);
 }
 
@@ -86,6 +88,7 @@ Texture loader::load_texture(const std::string& path) {
 }
 
 Texture loader::load_texture(const std::string& path, TextureInterpolation interpolation, TextureMipmapInterpolation mipmap_interpolation) {
+	stbi_set_flip_vertically_on_load(true);
 	int width, height;
 	int nr_channels;
 	unsigned char* data = stbi_load(path.c_str(), &width, &height, &nr_channels, STBI_rgb_alpha);

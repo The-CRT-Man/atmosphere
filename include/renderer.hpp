@@ -4,6 +4,7 @@
 #include "entity.hpp"
 #include "camera.hpp"
 #include "render_text.hpp"
+#include "light.hpp"
 
 class Renderer {
 public:
@@ -21,13 +22,14 @@ protected:
 
 class EntityRenderer : public Renderer {
 public:
-	EntityRenderer(ShaderProgram&& shader_program, const Camera& camera)
-		: Renderer(std::move(shader_program)), camera(camera)  {}
+	EntityRenderer(ShaderProgram&& shader_program, const Camera& camera, const Light& light)
+		: Renderer(std::move(shader_program)), camera(camera), light(light)  {}
 
 	void render(const Entity& entity);
 
 private:
 	const Camera& camera;
+	const Light& light;
 
 	void set_uniforms() override;
 };

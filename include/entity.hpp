@@ -6,6 +6,7 @@
 #include <glm/glm.hpp>
 
 #include <optional>
+#include <memory>
 
 #include "model.hpp"
 #include "texture.hpp"
@@ -23,10 +24,10 @@ public:
 	glm::vec3 position;
 	glm::vec3 scale = glm::vec3(1.0f, 1.0f, 1.0f);
 
-	Entity(Model&& model)
-		: model(std::move(model)) {}
-	Entity(Model&& model, Texture&& texture)
-		: model(std::move(model)), texture(std::move(texture)) {}
+	Entity(std::shared_ptr<Model> model)
+		: model(model) {}
+	Entity(std::shared_ptr<Model> model, std::shared_ptr<Texture> texture)
+		: model(model), texture(texture) {}
 
 	void bind_texture() const override;
 	void unbind_texture() const override;
@@ -35,6 +36,6 @@ public:
 	const Model& get_model() const override;
 
 private:
-	Model model;
-	std::optional<Texture> texture;
+	std::shared_ptr<Model> model;
+	std::shared_ptr<Texture> texture;
 };

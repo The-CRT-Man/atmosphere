@@ -1,5 +1,5 @@
-cmake_minimum_required(VERSION 3.10)
-project(template VERSION 1.0)
+cmake_minimum_required(VERSION 3.15)
+project(atmosphere VERSION 1.0)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS 1)
 
@@ -17,9 +17,14 @@ find_package(glm CONFIG REQUIRED)
 find_package(GLEW REQUIRED)
 find_package(OpenGL REQUIRED)
 
+set(SFML_STATIC_LIBRARIES ON)
+set(GLEW_USE_STATIC_LIBS TRUE)
+
 # --- Sources ---
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.cpp)
 file(GLOB_RECURSE HEADERS CONFIGURE_DEPENDS include/*.hpp)
+
+list(FILTER SOURCES EXCLUDE REGEX ".*/main\\.cpp$")
 
 # --- stb_image library ---
 add_library(stb INTERFACE)
@@ -36,8 +41,13 @@ target_link_libraries(core
         GLEW::GLEW
         OpenGL::GL
         stb
-    PRIVATE
         glm::glm
+)
+
+target_compile_definitions(core
+    PUBLIC 
+        SFML_STATIC
+        GLEW_STATIC
 )
 
 # --- Executable ---
@@ -45,7 +55,7 @@ add_executable(atmosphere src/main.cpp)
 target_link_libraries(atmosphere PRIVATE core)
 
 # --- Copy resources after build ---
-#[[
+
 add_custom_command(TARGET atmosphere POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         ${CMAKE_SOURCE_DIR}/res
@@ -57,5 +67,5 @@ add_custom_command(TARGET atmosphere POST_BUILD
         ${CMAKE_SOURCE_DIR}/shaders
         $<TARGET_FILE_DIR:atmosphere>/shaders
 )
-]]
+
 

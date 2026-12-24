@@ -30,11 +30,14 @@ void EntityRenderer::render(const Entity& entity) {
 void EntityRenderer::set_uniforms() {
 	shader_program.set_uniform("projection", camera.get_projection());
 	shader_program.set_uniform("view", camera.get_view());
+	shader_program.set_uniform("light_pos", light.position);
+	shader_program.set_uniform("light_color", light.color);
 }
 
 void UIRenderer::render(const RenderText& render_text) {
 	const Model& model = render_text.get_model();
 
+	shader_program.set_uniform("projection", render_text.get_projection());
 	shader_program.set_uniform("transform", render_text.get_transform());
 
 	model.bind_vertex_array();

@@ -11,11 +11,12 @@
 #include "shader.hpp"
 #include "camera.hpp"
 #include "render_text.hpp"
+#include "debug_screen.hpp"
 
 const GLuint WIDTH = 1280;
 const GLuint HEIGHT = 720;
 
-const std::vector<GLfloat> vertices = {-0.5f, -0.5f, 0.0f, 0.5f, -0.5f, 0.0f,  0.0f,  0.5f, 0.0f};
+const std::vector<GLfloat> vertices = {-0.5f, -0.5f, 0.0f, 0.5f, -0.5f, 0.0f, 0.0f, 0.5f, 0.0f};
 
 const std::vector<GLint> indices = {0, 1, 2};
 
@@ -34,10 +35,6 @@ int main() {
 		return EXIT_FAILURE;
 	}
 
-	glEnable(GL_DEPTH_TEST);
-	glEnable(GL_CULL_FACE);
-	glEnable(GL_BLEND);
-
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
 	glCullFace(GL_BACK);
@@ -55,24 +52,37 @@ int main() {
 
 	Camera camera(window);
 	camera.set_position(glm::vec3(0.0f, 0.0f, -2.0f));
-	EntityRenderer renderer(std::move(shader.value()), camera);
 
-	std::optional<Entity> entity;
+	Light light;
+	light.color = glm::vec3(1.0f, 1.0f, 1.0f);
+	light.position = glm::vec3(0.0f, 0.0f, 100.0f);
 
-	try {
-		entity = Entity(loader::load_obj_model("res/sphere.obj"), loader::load_texture("res/earth.png"));
-	}
-	catch (const std::exception& e) {
-		std::cerr << "Fatal error: " << e.what() << "\n";
-		return EXIT_FAILURE;
-	}
+	EntityRenderer renderer(std::move(shader.value()), camera, light);
+
+	auto sphere_model = std::make_shared<Model>(loader::load_obj_model("res/sphere.obj"));
+	auto earth_texture = std::make_shared<Texture>(loader::load_texture("res/earth.png"));
+
+	Entity entity(sphere_model, earth_texture);
 
 	UIRenderer ui_renderer(ShaderProgram("shaders/ui/ui_vertex_shader.glsl", "shaders/ui/ui_fragment_shader.glsl"));
 
-	sf::Font font("res/Hack-Regular.ttf");
-	RenderText render_text(std::move(font), "hello world");
+	sf::Font font;
+	if (!font.loadFromFile("res/Hack-Regular.ttf"))
+		std::cerr << "Error loading font\n";
+
+	sf::Vector2u dimensions(WIDTH, HEIGHT);
+
+	DebugInfo debug_info;
+	DebugScreen debug_screen(font, dimensions);
+
+	window.setActive(true);
+	glViewport(0, 0, WIDTH, HEIGHT);
 
 	sf::Clock clock;
+	sf::Clock fps_clock;
+
+	unsigned int frames;
+	float angle = 0;
 
 	bool running = true;
 	while (running) {
@@ -80,19 +90,39 @@ int main() {
 		clock.restart();
 
 		camera.tick(dt);
+		debug_screen.tick();
+
+		debug_screen.update(debug_info);
+
+		frames++;
+		if (fps_clock.getElapsedTime().asSeconds() > 1.0f) {
+			debug_info.fps = frames;
+			frames = 0;
+			fps_clock.restart();
+		}
 
 		sf::Event event;
 		while (window.pollEvent(event)) {
-			if (event.type == sf::Event::Closed)
+			if (event.type == sf::Event::Closed || sf::Keyboard::isKeyPressed(sf::Keyboard::Q))
 				running = false;
 		}
 
-		glClearColor(0.729f, 0.918f, 1.0f, 1.0f);
+		glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); 
 
+		glEnable(GL_DEPTH_TEST);
+		glEnable(GL_CULL_FACE);
+
 		renderer.begin();
-		renderer.render(entity.value());
+		renderer.render(entity);
 		renderer.end();
+
+		glDisable(GL_DEPTH_TEST);
+		glDisable(GL_CULL_FACE);
+
+		ui_renderer.begin();
+		debug_screen.render(ui_renderer);
+		ui_renderer.end();
 
 		window.display();
 	}

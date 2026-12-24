@@ -74,7 +74,6 @@ ShaderProgram::~ShaderProgram() {
 
 void ShaderProgram::use() const {
 	if (shader_program_ptr == 0) {
-		return;
 		throw std::runtime_error("Shader Program not ready\n");
 	}
 
@@ -83,6 +82,10 @@ void ShaderProgram::use() const {
 
 void ShaderProgram::set_uniform(const std::string& uniform_name, const glm::mat4& value) {
 	glUniformMatrix4fv(get_uniform_location(uniform_name), 1, GL_FALSE, glm::value_ptr(value));
+}
+
+void ShaderProgram::set_uniform(const std::string& uniform_name, const glm::vec3& value) {
+	glUniform3fv(get_uniform_location(uniform_name), 1, glm::value_ptr(value));
 }
 
 GLuint ShaderProgram::get_uniform_location(const std::string& uniform_name) {
