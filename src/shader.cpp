@@ -33,6 +33,7 @@ void Shader::load_from_source(const std::string& identifier, const std::string& 
 	glGetShaderiv(shader_ptr, GL_COMPILE_STATUS, &success);
 	if (!success) {
 		glGetShaderInfoLog(shader_ptr, 512, NULL, info_log);
+		std::cerr << "Failed to compile shader: " + identifier + "\n" + std::string(info_log);
 		throw std::runtime_error("Failed to compile shader: " + identifier + "\n" + std::string(info_log));
 	}
 }
@@ -86,6 +87,10 @@ void ShaderProgram::set_uniform(const std::string& uniform_name, const glm::mat4
 
 void ShaderProgram::set_uniform(const std::string& uniform_name, const glm::vec3& value) {
 	glUniform3fv(get_uniform_location(uniform_name), 1, glm::value_ptr(value));
+}
+
+void ShaderProgram::set_uniform(const std::string& uniform_name, GLfloat value) {
+	glUniform1f(get_uniform_location(uniform_name), value);
 }
 
 GLuint ShaderProgram::get_uniform_location(const std::string& uniform_name) {

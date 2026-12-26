@@ -11,6 +11,8 @@
 #include "shader.hpp"
 #include "camera.hpp"
 #include "render_text.hpp"
+#include "atmosphere_renderer.hpp"
+#include "atmosphere.hpp"
 #include "debug_screen.hpp"
 
 const GLuint WIDTH = 1280;
@@ -55,14 +57,32 @@ int main() {
 
 	Light light;
 	light.color = glm::vec3(1.0f, 1.0f, 1.0f);
-	light.position = glm::vec3(0.0f, 0.0f, 100.0f);
+	light.position = glm::vec3(0.0f, 0.0f, -1000.0f);
 
 	EntityRenderer renderer(std::move(shader.value()), camera, light);
 
 	auto sphere_model = std::make_shared<Model>(loader::load_obj_model("res/sphere.obj"));
 	auto earth_texture = std::make_shared<Texture>(loader::load_texture("res/earth.png"));
+	auto sun_texture = std::make_shared<Texture>(loader::load_texture("res/sun.png"));
 
-	Entity entity(sphere_model, earth_texture);
+	Entity earth(sphere_model, earth_texture);
+	Entity sun(sphere_model, sun_texture);
+	sun.position = light.position;
+	sun.scale = glm::vec3(109.0f);
+
+	PlanetRenderer planet_renderer(
+		ShaderProgram(
+			"shaders/planet/planet_vertex_shader.glsl",
+			"shaders/planet/planet_fragment_shader.glsl"
+		), camera, light);
+
+	AtmosphereRenderer atmosphere_renderer(
+		ShaderProgram(
+			"shaders/atmosphere/atmosphere_vertex_shader.glsl",
+			"shaders/atmosphere/atmosphere_fragment_shader.glsl"
+		), camera, light);
+
+	Atmosphere atmosphere(sphere_model);
 
 	UIRenderer ui_renderer(ShaderProgram("shaders/ui/ui_vertex_shader.glsl", "shaders/ui/ui_fragment_shader.glsl"));
 
@@ -110,14 +130,26 @@ int main() {
 		glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); 
 
+		glCullFace(GL_BACK);
 		glEnable(GL_DEPTH_TEST);
 		glEnable(GL_CULL_FACE);
 
 		renderer.begin();
-		renderer.render(entity);
+		//renderer.render(earth);
+		renderer.render(sun);
 		renderer.end();
 
+		planet_renderer.begin();
+		planet_renderer.render(earth, atmosphere);
+		planet_renderer.end();
+
+		glCullFace(GL_FRONT);
 		glDisable(GL_DEPTH_TEST);
+
+		atmosphere_renderer.begin();
+		atmosphere_renderer.render(atmosphere);
+		atmosphere_renderer.end();
+
 		glDisable(GL_CULL_FACE);
 
 		ui_renderer.begin();

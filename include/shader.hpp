@@ -51,6 +51,8 @@ public:
 
 	void set_uniform(const std::string& uniform_name, const glm::mat4& value);
 	void set_uniform(const std::string& uniform_name, const glm::vec3& value);
+	void set_uniform(const std::string& uniform_name, GLfloat value);
+
 	void swap(ShaderProgram& other);
 
 private:

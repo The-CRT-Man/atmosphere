@@ -7,7 +7,7 @@
 #include "entity.hpp"
 #include "model.hpp"
 
-class RenderText : public Renderable {
+class RenderText {
 public:
 	glm::vec2 position;
 
@@ -17,14 +17,14 @@ public:
 	glm::mat4 get_transform() const;
 	glm::mat4 get_projection() const;
 
-	void bind_texture() const override;
-	void unbind_texture() const override;
+	void bind_texture() const;
+	void unbind_texture() const;
 
 	void set_text(const std::string& text);
 	void set_text_size(unsigned int size);
 	void update();
 
-	const Model& get_model() const override;
+	const Model& get_model() const;
 
 private:
 	const sf::Vector2u& window_dimensions;
