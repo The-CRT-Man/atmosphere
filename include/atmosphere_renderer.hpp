@@ -1,14 +1,14 @@
 #pragma once
 
 #include "renderer.hpp"
-#include "atmosphere.hpp"
+#include "planet.hpp"
 
 class AtmosphereRenderer : public Renderer {
 public:
     AtmosphereRenderer(ShaderProgram&& shader_program, const Camera& camera, const Light& light)
         : Renderer(std::move(shader_program)), camera(camera), light(light) {}
 
-    void render(const Atmosphere& atmosphere);
+    void render(const Planet& planet);
 
 private:
     const Camera& camera; 
@@ -22,7 +22,7 @@ public:
     PlanetRenderer(ShaderProgram&& shader_program, const Camera& camera, const Light& light)
         : Renderer(std::move(shader_program)), camera(camera), light(light) {}
 
-    void render(const Entity& planet, const Atmosphere& atmosphere);
+    void render(const Planet& planet);
 
 private:
     void set_uniforms() override;

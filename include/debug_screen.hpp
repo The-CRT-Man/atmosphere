@@ -7,6 +7,8 @@ struct DebugInfo {
     float fps = 0.0f;
     glm::vec3 camera_position;
     glm::vec3 camera_direction;
+    float atmosphere_height;
+    float rayleigh;
 };
 
 class DebugScreen {

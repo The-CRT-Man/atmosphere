@@ -19,7 +19,7 @@ void EntityRenderer::render(const Entity& entity) {
 	model.bind_vertex_array();
 
 	glActiveTexture(GL_TEXTURE0);
-	entity.bind_texture();
+	entity.get_texture().bind();
 	
 	if (model.get_draw_mode() == DrawMode::Indices)
 		glDrawElements(GL_TRIANGLES, model.get_draw_count(), GL_UNSIGNED_INT, 0);

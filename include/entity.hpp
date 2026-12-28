@@ -21,8 +21,7 @@ public:
 	Entity(std::shared_ptr<Model> model, std::shared_ptr<Texture> texture)
 		: model(model), texture(texture) {}
 
-	void bind_texture() const;
-	void unbind_texture() const;
+	const Texture& get_texture() const;
 
 	glm::mat4 get_transform() const;
 	const Model& get_model() const;

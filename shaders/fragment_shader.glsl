@@ -10,7 +10,7 @@ uniform vec3 light_pos;
 uniform vec3 light_color;
 
 void main() {
-	float ambient_strength = 0.2;
+	float ambient_strength = 1.0;
 	vec3 ambient = ambient_strength * light_color;
 
 	vec3 norm = normalize(normal);

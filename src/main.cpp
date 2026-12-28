@@ -12,7 +12,7 @@
 #include "camera.hpp"
 #include "render_text.hpp"
 #include "atmosphere_renderer.hpp"
-#include "atmosphere.hpp"
+#include "planet.hpp"
 #include "debug_screen.hpp"
 
 const GLuint WIDTH = 1280;
@@ -65,7 +65,6 @@ int main() {
 	auto earth_texture = std::make_shared<Texture>(loader::load_texture("res/earth.png"));
 	auto sun_texture = std::make_shared<Texture>(loader::load_texture("res/sun.png"));
 
-	Entity earth(sphere_model, earth_texture);
 	Entity sun(sphere_model, sun_texture);
 	sun.position = light.position;
 	sun.scale = glm::vec3(109.0f);
@@ -82,9 +81,11 @@ int main() {
 			"shaders/atmosphere/atmosphere_fragment_shader.glsl"
 		), camera, light);
 
-	Atmosphere atmosphere(sphere_model);
 
 	UIRenderer ui_renderer(ShaderProgram("shaders/ui/ui_vertex_shader.glsl", "shaders/ui/ui_fragment_shader.glsl"));
+
+	Planet earth(sphere_model, earth_texture);
+	earth.rayleigh_constant = 4.0e11;
 
 	sf::Font font;
 	if (!font.loadFromFile("res/Hack-Regular.ttf"))
@@ -112,6 +113,9 @@ int main() {
 		camera.tick(dt);
 		debug_screen.tick();
 
+		debug_info.rayleigh = earth.rayleigh_constant;
+		debug_info.atmosphere_height = earth.atmosphere_height;
+
 		debug_screen.update(debug_info);
 
 		frames++;
@@ -127,6 +131,19 @@ int main() {
 				running = false;
 		}
 
+		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Equal)) {
+			if (sf::Keyboard::isKeyPressed(sf::Keyboard::LControl))
+			 	earth.atmosphere_height *= 1.01f;
+			else
+				earth.rayleigh_constant *= 1.01f;
+		}
+		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Hyphen)) {
+			if (sf::Keyboard::isKeyPressed(sf::Keyboard::LControl))
+				earth.atmosphere_height *= 0.99f;
+			else
+				earth.rayleigh_constant *= 0.99f;
+		}
+
 		glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); 
 
@@ -140,14 +157,14 @@ int main() {
 		renderer.end();
 
 		planet_renderer.begin();
-		planet_renderer.render(earth, atmosphere);
+		planet_renderer.render(earth);
 		planet_renderer.end();
 
 		glCullFace(GL_FRONT);
 		glDisable(GL_DEPTH_TEST);
 
 		atmosphere_renderer.begin();
-		atmosphere_renderer.render(atmosphere);
+		atmosphere_renderer.render(earth);
 		atmosphere_renderer.end();
 
 		glDisable(GL_CULL_FACE);

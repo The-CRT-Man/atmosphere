@@ -13,20 +13,10 @@ glm::mat4 Entity::get_transform() const {
 	return transform;
 }
 
-void Entity::bind_texture() const {
-	if (texture == nullptr)
-		throw std::runtime_error("Attempt to bind textureless entity");
-
-	texture->bind(); 
-}
-
-void Entity::unbind_texture() const {
-	if (texture == nullptr)
-		throw std::runtime_error("Attempt to unbind textureless entity");
-
-	texture->unbind();
-}
-
 const Model& Entity::get_model() const {
 	return *model;
+}
+
+const Texture& Entity::get_texture() const {
+	return *texture;
 }

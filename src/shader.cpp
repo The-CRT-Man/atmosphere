@@ -6,19 +6,18 @@
 
 #include <glm/gtc/type_ptr.hpp>
 #include <stdexcept>
+#include <print>
+
+#include "utils.hpp"
 
 Shader::~Shader() {
 	glDeleteShader(shader_ptr);
 }
 
 void Shader::load_from_file(std::string_view path, ShaderType shader_type) {
-	std::string path_string = std::string(path);
-	std::ifstream stream(path_string);
-	if (!stream.is_open())
-		throw std::runtime_error("Failed to open file: " + path_string);
-	std::stringstream buffer;
-	buffer << stream.rdbuf();
-	load_from_source(std::string(path), buffer.str(), shader_type);
+	std::string source = load_source_from_file(path);
+	source = parse_includes(source);
+	load_from_source(std::string(path), source, shader_type);
 }
 
 void Shader::load_from_source(const std::string& identifier, const std::string& source, ShaderType shader_type) {
@@ -40,6 +39,40 @@ void Shader::load_from_source(const std::string& identifier, const std::string& 
 
 GLuint Shader::get_shader_ptr() const {
 	return shader_ptr;
+}
+
+std::string Shader::parse_includes(std::string_view source) {
+	std::vector<std::string_view> source_lines;
+	std::vector<std::string_view> tokens;
+	std::vector<std::string> include_sources;
+
+	utils::split_line(source_lines, source, "\n");
+	for (std::size_t i = 0; i < source_lines.size(); i++) {
+		auto line = source_lines.at(i);
+		if (line.starts_with("#include")) {
+			utils::split_line(tokens, line, "\"");
+			std::string include_source = load_source_from_file(tokens.at(1));
+			source_lines[i] = include_source;
+			include_sources.push_back(std::move(include_source));
+		}
+	}
+	std::string final_source = "";
+	for (auto source : source_lines) {
+		final_source.append(source);
+		final_source.append("\n");
+	}
+
+	return final_source;
+}
+
+std::string Shader::load_source_from_file(std::string_view path) {
+	std::string path_string = std::string(path);
+	std::ifstream stream(path_string);
+	if (!stream.is_open())
+		throw std::runtime_error("Failed to open file: " + path_string);
+	std::stringstream buffer;
+	buffer << stream.rdbuf();
+	return buffer.str();
 }
 
 ShaderProgram::ShaderProgram(std::string_view vertex_shader_path, std::string_view fragment_shader_path) {

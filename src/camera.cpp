@@ -78,6 +78,12 @@ void Camera::keyboard_movement(float dt) {
 	float speed = 1.0f * dt;
 	glm::vec3 position_change;
 
+	if (sf::Keyboard::isKeyPressed(sf::Keyboard::LControl))
+		speed = 0.001f * dt;
+	
+	if (sf::Keyboard::isKeyPressed(sf::Keyboard::K))
+		speed = 0.000001f * dt;
+
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::W))
 		position_change += speed * glm::normalize(glm::vec3(front.x, 0, front.z)) * glm::length(front);
 	else if (sf::Keyboard::isKeyPressed(sf::Keyboard::S))

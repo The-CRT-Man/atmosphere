@@ -83,16 +83,9 @@ Model loader::generate_2d_model(const std::vector<GLfloat>& vertices, const std:
 	return Model(std::move(vertex_array), std::move(buffers), indices.size(), DrawMode::Indices);
 }
 
-Texture loader::load_texture(const std::string& path) {
-	return load_texture(path, TextureInterpolation::Linear, TextureMipmapInterpolation::LinearLinear);
-}
-
-Texture loader::load_texture(const std::string& path, TextureInterpolation interpolation, TextureMipmapInterpolation mipmap_interpolation) {
-	stbi_set_flip_vertically_on_load(true);
-	int width, height;
-	int nr_channels;
-	unsigned char* data = stbi_load(path.c_str(), &width, &height, &nr_channels, STBI_rgb_alpha);
-
+Texture loader::load_texture_from_data(unsigned char* data, GLuint width, GLuint height,
+	TextureInterpolation interpolation, TextureMipmapInterpolation mipmap_interpolation)
+{
 	Texture texture(TextureType::Texture2D);
 	texture.bind();
 
@@ -104,15 +97,39 @@ Texture loader::load_texture(const std::string& path, TextureInterpolation inter
 	glTexParameteri(static_cast<GLenum>(TextureType::Texture2D), GL_TEXTURE_MIN_FILTER, static_cast<GLenum>(mipmap_interpolation));
 	glTexParameteri(static_cast<GLenum>(TextureType::Texture2D), GL_TEXTURE_MAG_FILTER, static_cast<GLenum>(interpolation));
 
-	if (data) {
-		glTexImage2D(static_cast<GLenum>(TextureType::Texture2D), 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
-		glGenerateMipmap(static_cast<GLenum>(TextureType::Texture2D));
-	}
-	else {
-		throw std::runtime_error("Failed to load texture at: " + path);
-	}
+	glTexImage2D(static_cast<GLenum>(TextureType::Texture2D), 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+	glGenerateMipmap(static_cast<GLenum>(TextureType::Texture2D));
 
 	texture.unbind();
+	return texture;
+}
+
+Texture loader::load_texture(GLuint width, GLuint height) {
+	return load_texture_from_data(nullptr, width, height,
+		TextureInterpolation::Linear, TextureMipmapInterpolation::LinearLinear);
+}
+
+Texture loader::load_texture(GLuint width, GLuint height,
+	TextureInterpolation interpolation, TextureMipmapInterpolation mipmap_interpolation)
+{
+	return load_texture_from_data(nullptr, width, height, interpolation, mipmap_interpolation);
+}
+
+Texture loader::load_texture(const std::string& path) {
+	return load_texture(path, TextureInterpolation::Linear, TextureMipmapInterpolation::LinearLinear);
+}
+
+Texture loader::load_texture(const std::string& path, TextureInterpolation interpolation, TextureMipmapInterpolation mipmap_interpolation) {
+	stbi_set_flip_vertically_on_load(true);
+	int width, height;
+	int nr_channels;
+	unsigned char* data = stbi_load(path.c_str(), &width, &height, &nr_channels, STBI_rgb_alpha);
+
+	if (!data)
+		throw std::runtime_error("Failed to load texture at " + path);
+
+	Texture texture = load_texture_from_data(data, width, height, interpolation, mipmap_interpolation);
+	
 	stbi_image_free(data);
 
 	return texture;

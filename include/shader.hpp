@@ -31,6 +31,9 @@ public:
 	GLuint get_shader_ptr() const;
 
 private:
+	static std::string parse_includes(std::string_view source);
+	static std::string load_source_from_file(std::string_view path);
+
 	GLuint shader_ptr = 0;
 };
 
