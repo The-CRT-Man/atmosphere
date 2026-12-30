@@ -10,8 +10,8 @@
 class RenderText {
 public:
 	glm::vec2 position;
+	bool visible;
 
-	//RenderText(sf::Font&& font);
 	RenderText(const sf::Font& font, const std::string& text, const sf::Vector2u& window_dimensions);
 
 	glm::mat4 get_transform() const;
@@ -22,12 +22,13 @@ public:
 
 	void set_text(const std::string& text);
 	void set_text_size(unsigned int size);
+	void set_window_dimensions(const sf::Vector2u& window_dimensions);
 	void update();
 
 	const Model& get_model() const;
 
 private:
-	const sf::Vector2u& window_dimensions;
+	sf::Vector2u window_dimensions;
 	const sf::Font& font;
 	sf::Text text;
 	sf::RenderTexture text_texture;

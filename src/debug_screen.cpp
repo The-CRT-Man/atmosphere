@@ -2,10 +2,7 @@
 #include "renderer.hpp"
 
 DebugScreen::DebugScreen(const sf::Font& font, const sf::Vector2u& window_dimensions)
-    : display_text(font, "", window_dimensions)
-{
-
-}
+    : display_text(font, "", window_dimensions) {}
 
 void DebugScreen::tick() {
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::F3)) 

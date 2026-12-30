@@ -80,6 +80,10 @@ void RenderText::set_text_size(unsigned int size) {
 	text.setCharacterSize(size);
 }
 
+void RenderText::set_window_dimensions(const sf::Vector2u& window_dimensions) {
+	this->window_dimensions = window_dimensions;
+}
+
 void RenderText::bind_texture() const {
 	GLuint texture_handle = text_texture.getTexture().getNativeHandle();
 	glBindTexture(static_cast<GLenum>(TextureType::Texture2D), texture_handle);
