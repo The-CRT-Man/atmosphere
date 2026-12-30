@@ -35,6 +35,9 @@ void EntityRenderer::set_uniforms() {
 }
 
 void UIRenderer::render(const RenderText& render_text) {
+	if (!render_text.visible)
+		return;
+
 	const Model& model = render_text.get_model();
 
 	shader_program.set_uniform("projection", render_text.get_projection());

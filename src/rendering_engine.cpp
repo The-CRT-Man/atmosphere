@@ -38,6 +38,10 @@ RenderingEngine::RenderingEngine() {
     );
 }
 
+void RenderingEngine::tick(float dt) {
+	camera->tick(dt);
+}
+
 void RenderingEngine::render() {
     glViewport(0, 0, window_dimensions.x, window_dimensions.y);
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);

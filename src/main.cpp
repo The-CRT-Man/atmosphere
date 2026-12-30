@@ -7,11 +7,6 @@
 
 #include "loader.hpp"
 #include "obj_loader.hpp"
-#include "renderer.hpp"
-#include "shader.hpp"
-#include "camera.hpp"
-#include "render_text.hpp"
-#include "atmosphere_renderer.hpp"
 #include "planet.hpp"
 #include "debug_screen.hpp"
 #include "rendering_engine.hpp"
@@ -47,7 +42,7 @@ int main() {
 
 	DebugInfo debug_info;
 	DebugScreen debug_screen(font, rendering_engine.get_window_dimensions());
-	rendering_engine.add_render_text(debug_screen.get)
+	rendering_engine.add_render_text(debug_screen.get_display_text());
 
 	sf::Clock clock;
 	sf::Clock fps_clock;
@@ -60,7 +55,9 @@ int main() {
 		float dt = clock.getElapsedTime().asSeconds();
 		clock.restart();
 
-		camera.tick(dt);
+		rendering_engine.tick(dt);
+		rendering_engine.sfml_event_loop(running);
+
 		debug_screen.tick();
 
 		debug_info.rayleigh = earth.rayleigh_constant;
@@ -87,6 +84,8 @@ int main() {
 			else
 				earth.rayleigh_constant *= 0.99f;
 		}
+
+		rendering_engine.render();
 	}
 
 	return EXIT_SUCCESS;

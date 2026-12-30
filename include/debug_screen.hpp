@@ -1,7 +1,6 @@
 #pragma once 
 
 #include "render_text.hpp"
-#include "renderer.hpp"
 
 struct DebugInfo {
     float fps = 0.0f;
@@ -17,10 +16,12 @@ public:
 
     void tick();
     void update(const DebugInfo& debug_info);
-    void render(UIRenderer& ui_renderer);
+	RenderText& get_display_text();
+
+	void set_visible(bool is_visible) { display_text.visible = is_visible; }
+	bool is_visible() const { return display_text.visible; }
 
 private:
     RenderText display_text;
     unsigned int text_size = 26;
-    bool visible = false;
 };

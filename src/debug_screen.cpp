@@ -1,15 +1,14 @@
 #include "debug_screen.hpp"
-#include "renderer.hpp"
 
 DebugScreen::DebugScreen(const sf::Font& font, const sf::Vector2u& window_dimensions)
     : display_text(font, "", window_dimensions) {}
 
 void DebugScreen::tick() {
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::F3)) 
-        visible = true;
+        display_text.visible = true;
 
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::F4)) 
-        visible = false;   
+        display_text.visible = false;   
 }
 
 void DebugScreen::update(const DebugInfo& debug_info) {
@@ -24,7 +23,7 @@ void DebugScreen::update(const DebugInfo& debug_info) {
     display_text.update();
 }
 
-void DebugScreen::render(UIRenderer& ui_renderer) {
-    if (visible)
-        ui_renderer.render(display_text);
+RenderText& DebugScreen::get_display_text() {
+	return display_text;
 }
+

@@ -9,13 +9,13 @@
 #include "light.hpp"
 #include "renderer.hpp"
 #include "atmosphere_renderer.hpp"
-#include "debug_screen.hpp"
 
 class RenderingEngine {
 public:
     RenderingEngine();
 
     void render();
+	void tick(float dt);
     void sfml_event_loop(bool& running);
 
     void add_entity(const Entity& entity);
